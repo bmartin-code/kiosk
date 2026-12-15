@@ -97,11 +97,11 @@
             line-height: 1.05;
         }
         .weather-condition {
-            font-size: 2vh;
+            font-size: 1.7vh;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             opacity: 0.85;
-            max-width: 240px;
+            max-width: none;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -347,6 +347,43 @@
             return isNight ? '🌙' : '🌤️';
         }
 
+        // --- Weather Shortener Helper ---
+        function formatWeatherDescription(desc) {
+            if (!desc) return "Local Weather";
+
+            const replacements = [
+                [/partly cloudy/i, "Partly Cldy"],
+                [/partly sunny/i, "Partly Sunny"],
+                [/mostly cloudy/i, "Mostly Cldy"],
+                [/mostly sunny/i, "Mostly Sunny"],
+                [/scattered clouds/i, "Sct Clouds"],
+                [/few clouds/i, "Few Clouds"],
+                [/thunderstorms? in vicinity/i, "T-Storms Nrby"],
+                [/thunderstorms?/i, "T-Storms"],
+                [/light rain showers?/i, "Lt Showers"],
+                [/heavy rain showers?/i, "Hvy Showers"],
+                [/rain showers?/i, "Showers"],
+                [/light rain/i, "Light Rain"],
+                [/heavy rain/i, "Heavy Rain"],
+                [/freezing rain/i, "Freezing Rain"],
+                [/sleet/i, "Sleet"],
+                [/snow showers?/i, "Snow Showers"],
+                [/light snow/i, "Light Snow"],
+                [/heavy snow/i, "Heavy Snow"],
+                [/patchy fog/i, "Patchy Fog"],
+                [/freezing fog/i, "Freezing Fog"]
+            ];
+
+            let formatted = desc.trim();
+            for (const [pattern, replacement] of replacements) {
+                if (pattern.test(formatted)) {
+                    return replacement;
+                }
+            }
+
+            return formatted;
+        }
+
         // --- Weather Function using NWS API ---
         async function updateWeather() {
             try {
@@ -367,10 +404,12 @@
                     tempText = `${tempF}°F`;
                 }
 
-                let descText = props.textDescription || "Local Weather";
+                let rawDesc = props.textDescription || "Local Weather";
+                let descText = formatWeatherDescription(rawDesc);
+
                 document.getElementById('weather-temp').textContent = tempText;
                 document.getElementById('weather-desc').textContent = descText;
-                document.getElementById('weather-icon').textContent = getWeatherIcon(descText);
+                document.getElementById('weather-icon').textContent = getWeatherIcon(rawDesc);
             } catch (error) {
                 console.error("Weather fetch failed:", error);
             }
